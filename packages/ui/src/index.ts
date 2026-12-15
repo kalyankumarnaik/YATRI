@@ -15,3 +15,4 @@ export * from './components/DataTable.js';
 export * from './components/YatriChart.js';
 export * from './components/RoleShell.js';
 export * from './components/VehicleCategoryCard.js';
+export * from './components/YatriMap.js';
