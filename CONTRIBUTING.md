@@ -1,6 +1,6 @@
 # Contributing to YATRI
 
-Thank you for contributing to **YATRI** — *Your Journey, Our Priority.*
+Thank you for contributing to **YATRI** — _Your Journey, Our Priority._
 
 ## Development Workflow
 
