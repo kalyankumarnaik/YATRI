@@ -8,5 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
 - Initial monorepo foundation with `pnpm` workspaces and `Turborepo` orchestration.
 - Root governance, security, contributing, and environment template files.
