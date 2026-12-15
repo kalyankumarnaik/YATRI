@@ -1,4 +1,10 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { randomUUID } from 'node:crypto';
 import type { UserRole } from '@yatri/types';
@@ -232,5 +238,102 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
     return this.sanitizeUser(user);
+  }
+
+  async requestOtp(target: string, channel: 'EMAIL' | 'PHONE') {
+    const otp = generateNumericOtp(6);
+    const user =
+      channel === 'EMAIL'
+        ? await this.authRepo.findUserByEmail(target.toLowerCase())
+        : await this.authRepo.findUserByPhone(target);
+
+    await this.authRepo.createOtp({
+      userId: user?.id,
+      target,
+      channel,
+      codeHash: hashToken(otp),
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    });
+
+    return {
+      sent: true,
+      channel,
+      ...(process.env.NODE_ENV !== 'production' ? { devOtpPreview: otp } : {}),
+    };
+  }
+
+  async verifyOtp(target: string, channel: 'EMAIL' | 'PHONE', otp: string) {
+    const record = await this.authRepo.findLatestOtp(target, channel);
+    if (!record || record.expiresAt.getTime() < Date.now()) {
+      throw new BadRequestException('OTP expired or not found');
+    }
+    if (record.attempts >= 5) {
+      throw new BadRequestException('Maximum OTP verification attempts exceeded');
+    }
+    if (hashToken(otp) !== record.codeHash) {
+      await this.authRepo.markOtpAttemptOrConsumed(record.id, false);
+      throw new BadRequestException('Invalid OTP code');
+    }
+    await this.authRepo.markOtpAttemptOrConsumed(record.id, true);
+
+    if (record.userId) {
+      await this.authRepo.updateUser(
+        record.userId,
+        channel === 'EMAIL' ? { isEmailVerified: true } : { isPhoneVerified: true },
+      );
+    }
+    return { verified: true, channel };
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.authRepo.findUserByEmail(email.toLowerCase());
+    if (!user) {
+      return {
+        requested: true,
+        message: 'If an account matches that email, reset instructions have been queued.',
+      };
+    }
+    const resetToken = await this.jwtService.signAsync(
+      { sub: user.id, type: 'password_reset' },
+      { secret: getAccessSecret(), expiresIn: '20m' },
+    );
+    return {
+      requested: true,
+      message: 'If an account matches that email, reset instructions have been queued.',
+      ...(process.env.NODE_ENV !== 'production' ? { devResetTokenPreview: resetToken } : {}),
+    };
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    let payload: { sub: string; type: string };
+    try {
+      payload = await this.jwtService.verifyAsync<{ sub: string; type: string }>(token, {
+        secret: getAccessSecret(),
+      });
+    } catch {
+      throw new BadRequestException('Invalid or expired password reset token');
+    }
+    if (payload.type !== 'password_reset') {
+      throw new BadRequestException('Invalid reset token type');
+    }
+    await this.authRepo.updateUser(payload.sub, {
+      passwordHash: hashPassword(newPassword),
+    });
+    await this.authRepo.revokeAllUserSessions(payload.sub, 'PASSWORD_RESET');
+    return { reset: true };
+  }
+
+  async googleOAuthExchange(idToken: string) {
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      throw new ServiceUnavailableException(
+        'Google OAuth is optional and not configured in this environment',
+      );
+    }
+    if (!idToken || idToken.length < 16) {
+      throw new BadRequestException('Invalid Google ID token');
+    }
+    throw new ServiceUnavailableException(
+      'Live Google token introspection requires configured Google OAuth credentials',
+    );
   }
 }

@@ -6,12 +6,13 @@ import { AuthController } from './auth.controller';
 import { AuthRepository } from './auth.repository';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard, JwtStrategy } from './jwt.strategy';
+import { RolesGuard } from './roles.guard';
 
 @Global()
 @Module({
   imports: [PassportModule, JwtModule.register({})],
   controllers: [AuthController],
-  providers: [PrismaService, AuthRepository, AuthService, JwtStrategy, JwtAuthGuard],
-  exports: [AuthService, AuthRepository, JwtAuthGuard, JwtModule],
+  providers: [PrismaService, AuthRepository, AuthService, JwtStrategy, JwtAuthGuard, RolesGuard],
+  exports: [AuthService, AuthRepository, JwtAuthGuard, RolesGuard, JwtModule],
 })
 export class AuthModule {}
