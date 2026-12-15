@@ -62,6 +62,42 @@ enum ExpenseKindEnum {
   EV_CHARGING
 }
 
+enum RideStatusEnum {
+  REQUESTED
+  MATCHING
+  DRIVER_ASSIGNED
+  DRIVER_ARRIVING
+  DRIVER_ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  EXPIRED
+  NO_DRIVER_AVAILABLE
+}
+
+enum TripTagEnum {
+  STANDARD
+  AIRPORT
+  RAILWAY
+  CAMPUS
+  NIGHTGUARD
+}
+
+enum PaymentMethodEnum {
+  RAZORPAY
+  UPI
+  WALLET
+  CASH
+}
+
+enum AssignmentStatusEnum {
+  OFFERED
+  ACCEPTED
+  REJECTED
+  TIMED_OUT
+  CANCELLED
+}
+
 model Role {
   id          String           @id @default(cuid())
   code        UserRoleEnum     @unique
@@ -114,6 +150,8 @@ model User {
   managedFleets     Fleet[]            @relation("FleetManager")
   emergencyContacts EmergencyContact[]
   savedAddresses    SavedAddress[]
+  passengerRides    Ride[]             @relation("PassengerRides")
+  fareQuotes        FareQuote[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
@@ -193,6 +231,9 @@ model DriverProfile {
   documents           DriverDocument[]
   vehicles            Vehicle[]
   fleetMemberships    FleetMembership[]
+  driverRides         Ride[]                 @relation("DriverRides")
+  rideAssignments     RideAssignment[]
+  rideLocations       RideLocation[]
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
 
@@ -261,6 +302,8 @@ model VehicleCategory {
   isElectricPreferred  Boolean                 @default(false)
   isActive             Boolean                 @default(true)
   vehicles             Vehicle[]
+  pricingRules         PricingRule[]
+  rides                Ride[]
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
 }
@@ -285,6 +328,8 @@ model Vehicle {
   insuranceExpiresAt DateTime
   maintenanceRecords MaintenanceRecord[]
   fuelExpenses       FuelExpense[]
+  rides              Ride[]
+  rideAssignments    RideAssignment[]
   createdAt          DateTime                @default(now())
   updatedAt          DateTime                @updatedAt
 
@@ -381,4 +426,185 @@ model SystemConfiguration {
   category  String
   updatedBy String?
   updatedAt DateTime @updatedAt
+}
+
+model ServiceZone {
+  id                 String        @id @default(cuid())
+  cityCode           String
+  name               String
+  centerLat          Float
+  centerLng          Float
+  radiusKm           Float
+  boundaryGeoJson    Json?
+  demandMultiplierBps Int          @default(10000)
+  maxMultiplierBps   Int           @default(25000)
+  isActive           Boolean       @default(true)
+  pricingRules       PricingRule[]
+  rides              Ride[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@unique([cityCode, name])
+  @@index([cityCode, isActive])
+}
+
+model PricingRule {
+  id                   String                  @id @default(cuid())
+  categoryCode         VehicleCategoryCodeEnum
+  category             VehicleCategory         @relation(fields: [categoryCode], references: [code])
+  zoneId               String?
+  zone                 ServiceZone?            @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  baseFarePaise        Int
+  perKmPaise           Int
+  perMinutePaise       Int
+  minimumFarePaise     Int
+  waitingPerMinPaise   Int                     @default(200)
+  cancellationFeePaise Int
+  platformFeePaise     Int                     @default(500)
+  taxBps               Int                     @default(500)
+  maxSurgeBps          Int                     @default(25000)
+  isActive             Boolean                 @default(true)
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  @@index([categoryCode, zoneId, isActive])
+}
+
+model FareQuote {
+  id                   String                  @id @default(cuid())
+  passengerId          String
+  passenger            User                    @relation(fields: [passengerId], references: [id], onDelete: Cascade)
+  categoryCode         VehicleCategoryCodeEnum
+  pickupLat            Float
+  pickupLng            Float
+  dropLat              Float
+  dropLng              Float
+  estimatedDistanceKm  Float
+  estimatedDurationMin Int
+  breakdownJson        Json
+  totalPaise           Int
+  hmacSignature        String
+  expiresAt            DateTime
+  consumedAt           DateTime?
+  rides                Ride[]
+  createdAt            DateTime                @default(now())
+
+  @@index([passengerId, expiresAt])
+}
+
+model Ride {
+  id                   String                  @id @default(cuid())
+  passengerId          String
+  passenger            User                    @relation("PassengerRides", fields: [passengerId], references: [id])
+  driverId             String?
+  driver               DriverProfile?          @relation("DriverRides", fields: [driverId], references: [id])
+  vehicleId            String?
+  vehicle              Vehicle?                @relation(fields: [vehicleId], references: [id])
+  categoryCode         VehicleCategoryCodeEnum
+  category             VehicleCategory         @relation(fields: [categoryCode], references: [code])
+  zoneId               String?
+  zone                 ServiceZone?            @relation(fields: [zoneId], references: [id])
+  fareQuoteId          String?
+  fareQuote            FareQuote?              @relation(fields: [fareQuoteId], references: [id])
+  status               RideStatusEnum          @default(REQUESTED)
+  tripTag              TripTagEnum             @default(STANDARD)
+  paymentMethod        PaymentMethodEnum       @default(WALLET)
+  pickupLat            Float
+  pickupLng            Float
+  pickupAddress        String
+  dropLat              Float
+  dropLng              Float
+  dropAddress          String
+  isRoundTrip          Boolean                 @default(false)
+  scheduledFor         DateTime?
+  passengerSeats       Int                     @default(1)
+  poolGroupId          String?
+  guestName            String?
+  guestPhone           String?
+  rideOtp              String?
+  estimatedDistanceKm  Float
+  estimatedDurationMin Int
+  lockedFarePaise      Int
+  finalFarePaise       Int?
+  cancellationFeePaise Int                     @default(0)
+  promoCode            String?
+  idempotencyKey       String?                 @unique
+  startedAt            DateTime?
+  completedAt          DateTime?
+  cancelledAt          DateTime?
+  cancellationReason   String?
+  stops                RideStop[]
+  statusHistory        RideStatusHistory[]
+  locations            RideLocation[]
+  assignments          RideAssignment[]
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  @@index([passengerId, status])
+  @@index([driverId, status])
+  @@index([poolGroupId])
+  @@index([scheduledFor, status])
+}
+
+model RideStop {
+  id        String    @id @default(cuid())
+  rideId    String
+  ride      Ride      @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  stopOrder Int
+  lat       Float
+  lng       Float
+  address   String
+  arrivedAt DateTime?
+
+  @@unique([rideId, stopOrder])
+}
+
+model RideStatusHistory {
+  id         String          @id @default(cuid())
+  rideId     String
+  ride       Ride            @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  fromStatus RideStatusEnum?
+  toStatus   RideStatusEnum
+  actorId    String?
+  note       String?
+  createdAt  DateTime        @default(now())
+
+  @@index([rideId, createdAt])
+}
+
+model RideLocation {
+  id             String        @id @default(cuid())
+  rideId         String
+  ride           Ride          @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  driverId       String
+  driver         DriverProfile @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  lat            Float
+  lng            Float
+  headingDeg     Float         @default(0)
+  speedKmh       Float         @default(0)
+  accuracyMeters Float         @default(10)
+  isSimulated    Boolean       @default(false)
+  recordedAt     DateTime      @default(now())
+
+  @@index([rideId, recordedAt])
+}
+
+model RideAssignment {
+  id              String               @id @default(cuid())
+  rideId          String
+  ride            Ride                 @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  driverId        String
+  driver          DriverProfile        @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  vehicleId       String
+  vehicle         Vehicle              @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  rank            Int
+  score           Float
+  explanationJson Json
+  status          AssignmentStatusEnum @default(OFFERED)
+  offeredAt       DateTime             @default(now())
+  expiresAt       DateTime
+  respondedAt     DateTime?
+
+  @@index([rideId, status])
+  @@index([driverId, status])
 }
