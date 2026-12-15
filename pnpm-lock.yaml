@@ -200,6 +200,12 @@ importers:
         specifier: ^3.1.1
         version: 3.2.7(@types/node@26.6.12)(jiti@2.6.1)(supports-color@7.2.0)
 
+  packages/config:
+    dependencies:
+      '@yatri/types':
+        specifier: workspace:*
+        version: link:../types
+
   packages/types: {}
 
 packages:
