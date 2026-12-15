@@ -9,6 +9,8 @@ allowBuilds:
   prisma: true
   '@prisma/client': true
   '@prisma/engines': true
+  msgpackr-extract: true
+  '@scarf/scarf': false
 
 overrides:
   tinypool: '>=2.1.2'
