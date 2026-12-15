@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & caches
+dist/
+build/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+.pytest_cache/
+__pycache__/
+*.pyc
+
+# Logs & OS
+logs/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python virtualenvs
+.venv/
+venv/
+*.egg-info/
+
+# Local uploads / scratch
+uploads/
+tmp/
