@@ -98,6 +98,53 @@ enum AssignmentStatusEnum {
   CANCELLED
 }
 
+enum PaymentStatusEnum {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum WalletTxTypeEnum {
+  CREDIT
+  DEBIT
+  HOLD
+  RELEASE
+  REFUND
+  PROMO_BONUS
+}
+
+enum RefundStatusEnum {
+  REQUESTED
+  APPROVED
+  PROCESSED
+  REJECTED
+}
+
+enum PayoutStatusEnum {
+  PENDING
+  PROCESSING
+  SETTLED
+  FAILED
+}
+
+enum SubscriptionPlanTypeEnum {
+  DAILY
+  WEEKLY
+  MONTHLY
+  STUDENT
+  OFFICE_COMMUTE
+  FAMILY
+}
+
+enum SubscriptionStatusEnum {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
 model Role {
   id          String           @id @default(cuid())
   code        UserRoleEnum     @unique
@@ -152,6 +199,10 @@ model User {
   savedAddresses    SavedAddress[]
   passengerRides    Ride[]             @relation("PassengerRides")
   fareQuotes        FareQuote[]
+  wallet            Wallet?
+  payments          Payment[]
+  refunds           Refund[]
+  subscriptions     Subscription[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
@@ -234,6 +285,7 @@ model DriverProfile {
   driverRides         Ride[]                 @relation("DriverRides")
   rideAssignments     RideAssignment[]
   rideLocations       RideLocation[]
+  payouts             DriverPayout[]
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
 
@@ -537,6 +589,9 @@ model Ride {
   statusHistory        RideStatusHistory[]
   locations            RideLocation[]
   assignments          RideAssignment[]
+  payments             Payment[]
+  invoice              Invoice?
+  subscriptionUsages   SubscriptionUsage[]
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
 
@@ -607,4 +662,163 @@ model RideAssignment {
 
   @@index([rideId, status])
   @@index([driverId, status])
+}
+
+model Wallet {
+  id           String              @id @default(cuid())
+  userId       String              @unique
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency     String              @default("INR")
+  balancePaise Int                 @default(0)
+  heldPaise    Int                 @default(0)
+  transactions WalletTransaction[]
+  updatedAt    DateTime            @updatedAt
+  createdAt    DateTime            @default(now())
+}
+
+model WalletTransaction {
+  id                String           @id @default(cuid())
+  walletId          String
+  wallet            Wallet           @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  type              WalletTxTypeEnum
+  amountPaise       Int
+  balanceAfterPaise Int
+  referenceType     String
+  referenceId       String?
+  idempotencyKey    String           @unique
+  description       String
+  createdAt         DateTime         @default(now())
+
+  @@index([walletId, createdAt])
+}
+
+model Payment {
+  id                String            @id @default(cuid())
+  rideId            String?
+  ride              Ride?             @relation(fields: [rideId], references: [id], onDelete: SetNull)
+  userId            String
+  user              User              @relation(fields: [userId], references: [id])
+  method            PaymentMethodEnum
+  status            PaymentStatusEnum @default(PENDING)
+  amountPaise       Int
+  currency          String            @default("INR")
+  providerOrderId   String?           @unique
+  providerPaymentId String?           @unique
+  idempotencyKey    String            @unique
+  isSandbox         Boolean           @default(true)
+  webhookVerifiedAt DateTime?
+  refunds           Refund[]
+  invoice           Invoice?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([userId, status])
+  @@index([rideId])
+}
+
+model Refund {
+  id          String           @id @default(cuid())
+  paymentId   String
+  payment     Payment          @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  amountPaise Int
+  status      RefundStatusEnum @default(REQUESTED)
+  reason      String
+  processedBy String?
+  processedAt DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([paymentId, status])
+}
+
+model DriverPayout {
+  id              String           @id @default(cuid())
+  driverId        String
+  driver          DriverProfile    @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  grossPaise      Int
+  commissionPaise Int
+  netPaise        Int
+  status          PayoutStatusEnum @default(PENDING)
+  referenceCode   String           @unique
+  settledAt       DateTime?
+  createdAt       DateTime         @default(now())
+
+  @@index([driverId, status])
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  rideId        String   @unique
+  ride          Ride     @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  paymentId     String?  @unique
+  payment       Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  invoiceNumber String   @unique
+  subtotalPaise Int
+  taxPaise      Int
+  discountPaise Int      @default(0)
+  totalPaise    Int
+  issuedAt      DateTime @default(now())
+}
+
+model SubscriptionPlan {
+  id                  String                   @id @default(cuid())
+  planType            SubscriptionPlanTypeEnum @unique
+  name                String
+  description         String
+  pricePaise          Int
+  rideCredits         Int
+  discountPct         Int
+  durationDays        Int
+  eligibilityRuleJson Json?
+  isActive            Boolean                  @default(true)
+  subscriptions       Subscription[]
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+}
+
+model Subscription {
+  id               String                 @id @default(cuid())
+  userId           String
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId           String
+  plan             SubscriptionPlan       @relation(fields: [planId], references: [id])
+  status           SubscriptionStatusEnum @default(ACTIVE)
+  remainingCredits Int
+  autoRenew        Boolean                @default(false)
+  startsAt         DateTime               @default(now())
+  expiresAt        DateTime
+  cancelledAt      DateTime?
+  usages           SubscriptionUsage[]
+  createdAt        DateTime               @default(now())
+
+  @@index([userId, status, expiresAt])
+}
+
+model SubscriptionUsage {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  rideId         String
+  ride           Ride         @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  creditsUsed    Int          @default(1)
+  discountPaise  Int
+  usedAt         DateTime     @default(now())
+
+  @@index([subscriptionId, usedAt])
+}
+
+model PromoCode {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  description      String
+  discountPct      Int
+  maxDiscountPaise Int
+  minFarePaise     Int      @default(0)
+  usageLimit       Int      @default(1000)
+  usedCount        Int      @default(0)
+  validFrom        DateTime
+  validUntil       DateTime
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
 }
