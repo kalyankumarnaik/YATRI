@@ -3,6 +3,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { HeroRideEstimator } from '@/components/landing/HeroRideEstimator';
 import { HowItWorksAndBenefits } from '@/components/landing/HowItWorksAndBenefits';
 import { SafetyGreenCities } from '@/components/landing/SafetyGreenCities';
+import { CampusCaptainPlansFaq } from '@/components/landing/CampusCaptainPlansFaq';
 
 export default function HomePage() {
   return (
@@ -12,6 +13,7 @@ export default function HomePage() {
         <HeroRideEstimator />
         <HowItWorksAndBenefits />
         <SafetyGreenCities />
+        <CampusCaptainPlansFaq />
       </main>
       <SiteFooter />
     </div>
