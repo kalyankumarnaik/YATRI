@@ -1,0 +1,16 @@
+{
+  "name": "YATRI — Urban Mobility",
+  "short_name": "YATRI",
+  "description": "Your Journey, Our Priority. Smarter, Safer, Greener urban mobility.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10151E",
+  "theme_color": "#C4FA45",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
