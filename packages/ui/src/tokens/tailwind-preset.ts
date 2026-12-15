@@ -1,7 +1,7 @@
 import { YATRI_BRAND } from '@yatri/config';
 
 export const yatriTailwindPreset = {
-  darkMode: ['class', '[data-theme="dark"]'],
+  darkMode: 'class' as const,
   theme: {
     extend: {
       colors: {

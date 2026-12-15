@@ -1,6 +1,8 @@
+'use client';
+
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowUpDown, Download, Search } from 'lucide-react';
-import { toCsv } from '@yatri/utils';
+import { toCsv } from '@yatri/utils/csv';
 import { Button } from './Button.js';
 import { Input } from './FormControls.js';
 import { EmptyState, Skeleton } from './FeedbackStates.js';

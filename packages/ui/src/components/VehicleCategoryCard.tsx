@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { Clock, Leaf, Users } from 'lucide-react';
 import type { VehicleCategoryConfig } from '@yatri/config';
-import { formatInrFromPaise } from '@yatri/utils';
+import { formatInrFromPaise } from '@yatri/utils/currency';
 import { Badge } from './Badge.js';
 import { cn } from '../lib/cn.js';
 

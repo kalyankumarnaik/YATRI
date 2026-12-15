@@ -4,6 +4,9 @@ packages:
 
 allowBuilds:
   esbuild: true
+  sharp: true
+  unrs-resolver: true
 
 overrides:
   tinypool: '>=2.1.2'
+  postcss: '>=8.5.18'
