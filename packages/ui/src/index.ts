@@ -10,3 +10,8 @@ export * from './components/FeedbackStates.js';
 export * from './components/ConfirmDialog.js';
 export * from './components/ToastProvider.js';
 export * from './components/Tabs.js';
+export * from './components/StatCard.js';
+export * from './components/DataTable.js';
+export * from './components/YatriChart.js';
+export * from './components/RoleShell.js';
+export * from './components/VehicleCategoryCard.js';
