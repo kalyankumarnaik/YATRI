@@ -31,6 +31,37 @@ enum OtpChannelEnum {
   PARCEL_DELIVERY
 }
 
+enum VehicleCategoryCodeEnum {
+  BIKE
+  AUTO
+  MINI
+  PRIME
+  XL
+  EV
+  POOL
+  EXPRESS
+  CAMPUS
+}
+
+enum DriverDocumentTypeEnum {
+  DRIVING_LICENCE
+  VEHICLE_RC
+  INSURANCE
+  PERMIT
+  IDENTITY_KYC
+}
+
+enum AddressLabelEnum {
+  HOME
+  WORK
+  FAVOURITE
+}
+
+enum ExpenseKindEnum {
+  FUEL
+  EV_CHARGING
+}
+
 model Role {
   id          String           @id @default(cuid())
   code        UserRoleEnum     @unique
@@ -60,26 +91,31 @@ model RolePermission {
 }
 
 model User {
-  id               String       @id @default(cuid())
-  email            String       @unique
-  phone            String       @unique
-  fullName         String
-  passwordHash     String
-  avatarUrl        String?
-  roleCode         UserRoleEnum @default(PASSENGER)
-  roleId           String?
-  role             Role?        @relation(fields: [roleId], references: [id])
-  isEmailVerified  Boolean      @default(false)
-  isPhoneVerified  Boolean      @default(false)
-  isActive         Boolean      @default(true)
-  deletedAt        DateTime?
-  preferredLang    String       @default("en")
-  googleSubjectId  String?      @unique
-  sessions         Session[]
-  otps             OtpRecord[]
-  auditLogs        AuditLog[]   @relation("ActorAuditLogs")
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  id                String             @id @default(cuid())
+  email             String             @unique
+  phone             String             @unique
+  fullName          String
+  passwordHash      String
+  avatarUrl         String?
+  roleCode          UserRoleEnum       @default(PASSENGER)
+  roleId            String?
+  role              Role?              @relation(fields: [roleId], references: [id])
+  isEmailVerified   Boolean            @default(false)
+  isPhoneVerified   Boolean            @default(false)
+  isActive          Boolean            @default(true)
+  deletedAt         DateTime?
+  preferredLang     String             @default("en")
+  googleSubjectId   String?            @unique
+  sessions          Session[]
+  otps              OtpRecord[]
+  auditLogs         AuditLog[]         @relation("ActorAuditLogs")
+  passengerProfile  PassengerProfile?
+  driverProfile     DriverProfile?
+  managedFleets     Fleet[]            @relation("FleetManager")
+  emergencyContacts EmergencyContact[]
+  savedAddresses    SavedAddress[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   @@index([roleCode, isActive])
 }
@@ -115,6 +151,202 @@ model OtpRecord {
   createdAt  DateTime       @default(now())
 
   @@index([target, channel, expiresAt])
+}
+
+model PassengerProfile {
+  id                     String   @id @default(cuid())
+  userId                 String   @unique
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferEv               Boolean  @default(false)
+  nightGuardEnabled      Boolean  @default(true)
+  preferredPaymentMethod String   @default("WALLET")
+  pushNotifications      Boolean  @default(true)
+  smsNotifications       Boolean  @default(true)
+  emailNotifications     Boolean  @default(true)
+  shareTelemetryOptIn    Boolean  @default(true)
+  marketingConsent       Boolean  @default(false)
+  totalRides             Int      @default(0)
+  totalCarbonSavedGrams  Int      @default(0)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model DriverProfile {
+  id                  String                 @id @default(cuid())
+  userId              String                 @unique
+  user                User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  licenceNumber       String                 @unique
+  licenceExpiresAt    DateTime
+  kycStatus           VerificationStatusEnum @default(PENDING)
+  isOnline            Boolean                @default(false)
+  isAvailable         Boolean                @default(false)
+  currentLat          Float?
+  currentLng          Float?
+  lastLocationAt      DateTime?
+  acceptanceRate      Float                  @default(1.0)
+  completedRidesToday Int                    @default(0)
+  rating              Float                  @default(5.0)
+  totalTrips          Int                    @default(0)
+  bankAccountLast4    String?
+  bankIfsc            String?
+  upiVpa              String?
+  documents           DriverDocument[]
+  vehicles            Vehicle[]
+  fleetMemberships    FleetMembership[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  @@index([isOnline, isAvailable, kycStatus])
+  @@index([currentLat, currentLng])
+}
+
+model DriverDocument {
+  id           String                 @id @default(cuid())
+  driverId     String
+  driver       DriverProfile          @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  docType      DriverDocumentTypeEnum
+  documentUrl  String
+  mimeType     String
+  expiresAt    DateTime?
+  status       VerificationStatusEnum @default(PENDING)
+  reviewedBy   String?
+  reviewedNote String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([driverId, docType])
+  @@index([status, expiresAt])
+}
+
+model EmergencyContact {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  phone            String
+  relation         String
+  notifyNightGuard Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+}
+
+model SavedAddress {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     AddressLabelEnum
+  title     String
+  address   String
+  lat       Float
+  lng       Float
+  createdAt DateTime         @default(now())
+
+  @@index([userId, label])
+}
+
+model VehicleCategory {
+  id                   String                  @id @default(cuid())
+  code                 VehicleCategoryCodeEnum @unique
+  name                 String
+  description          String
+  capacity             Int
+  baseFarePaise        Int
+  perKmPaise           Int
+  perMinutePaise       Int
+  minimumFarePaise     Int
+  cancellationFeePaise Int
+  estimatedGCo2PerKm   Int
+  supportsPooling      Boolean                 @default(false)
+  isElectricPreferred  Boolean                 @default(false)
+  isActive             Boolean                 @default(true)
+  vehicles             Vehicle[]
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+}
+
+model Vehicle {
+  id                 String                  @id @default(cuid())
+  registrationNumber String                  @unique
+  categoryCode       VehicleCategoryCodeEnum
+  category           VehicleCategory         @relation(fields: [categoryCode], references: [code])
+  driverId           String?
+  driver             DriverProfile?          @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  fleetId            String?
+  fleet              Fleet?                  @relation(fields: [fleetId], references: [id], onDelete: SetNull)
+  make               String
+  model              String
+  year               Int
+  color              String
+  capacity           Int
+  isEv               Boolean                 @default(false)
+  supportsPool       Boolean                 @default(false)
+  isActive           Boolean                 @default(true)
+  insuranceExpiresAt DateTime
+  maintenanceRecords MaintenanceRecord[]
+  fuelExpenses       FuelExpense[]
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  @@index([categoryCode, isActive])
+  @@index([fleetId])
+}
+
+model Fleet {
+  id               String            @id @default(cuid())
+  organizationName String
+  registrationCode String            @unique
+  cityCode         String
+  managerId        String
+  manager          User              @relation("FleetManager", fields: [managerId], references: [id])
+  isActive         Boolean           @default(true)
+  vehicles         Vehicle[]
+  memberships      FleetMembership[]
+  fuelExpenses     FuelExpense[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([managerId])
+}
+
+model FleetMembership {
+  id        String        @id @default(cuid())
+  fleetId   String
+  fleet     Fleet         @relation(fields: [fleetId], references: [id], onDelete: Cascade)
+  driverId  String
+  driver    DriverProfile @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  status    String        @default("ACTIVE")
+  joinedAt  DateTime      @default(now())
+
+  @@unique([fleetId, driverId])
+}
+
+model MaintenanceRecord {
+  id            String    @id @default(cuid())
+  vehicleId     String
+  vehicle       Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  title         String
+  scheduledDate DateTime
+  completedAt   DateTime?
+  costPaise     Int       @default(0)
+  notes         String?
+  createdAt     DateTime  @default(now())
+
+  @@index([vehicleId, scheduledDate])
+}
+
+model FuelExpense {
+  id         String          @id @default(cuid())
+  fleetId    String
+  fleet      Fleet           @relation(fields: [fleetId], references: [id], onDelete: Cascade)
+  vehicleId  String
+  vehicle    Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  kind       ExpenseKindEnum
+  amountPaise Int
+  units      Float           @default(0)
+  recordedAt DateTime        @default(now())
+
+  @@index([fleetId, recordedAt])
 }
 
 model AuditLog {
