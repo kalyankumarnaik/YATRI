@@ -145,6 +145,63 @@ enum SubscriptionStatusEnum {
   CANCELLED
 }
 
+enum SafetyAlertTypeEnum {
+  SOS
+  ROUTE_DEVIATION
+  UNUSUAL_INACTIVITY
+  NIGHTGUARD_MISSED_CHECKIN
+  DRIVER_EMERGENCY
+}
+
+enum IncidentSeverityEnum {
+  LOW
+  MODERATE
+  HIGH
+  CRITICAL
+}
+
+enum TicketStatusEnum {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_USER
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriorityEnum {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketCategoryEnum {
+  RIDE_DISPUTE
+  LOST_ITEM
+  REFUND_REQUEST
+  PASSENGER_COMPLAINT
+  DRIVER_COMPLAINT
+  SAFETY_ESCALATION
+  PARCEL_ISSUE
+  ACCOUNT_SUPPORT
+}
+
+enum ParcelSizeEnum {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum ParcelStatusEnum {
+  BOOKED
+  ASSIGNED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
 model Role {
   id          String           @id @default(cuid())
   code        UserRoleEnum     @unique
@@ -203,7 +260,21 @@ model User {
   payments          Payment[]
   refunds           Refund[]
   subscriptions     Subscription[]
-  createdAt         DateTime           @default(now())
+  studentProfile    StudentVerification?
+  rewardAccount     RewardAccount?
+  referralsSent     Referral[]           @relation("Referrer")
+  referralsReceived Referral[]           @relation("ReferredUser")
+  ticketsCreated    SupportTicket[]      @relation("TicketCreator")
+  ticketsAssigned   SupportTicket[]      @relation("TicketAssignee")
+  supportMessages   SupportMessage[]
+  notifications     Notification[]
+  rideMessages      Message[]
+  parcelsSent       ParcelDelivery[]
+  commutes          RecurringCommute[]
+  carbonReports     CarbonReport[]
+  reviewsGiven      Review[]             @relation("ReviewAuthor")
+  reviewsReceived   Review[]             @relation("ReviewTarget")
+  createdAt         DateTime             @default(now())
   updatedAt         DateTime           @updatedAt
 
   @@index([roleCode, isActive])
@@ -592,6 +663,11 @@ model Ride {
   payments             Payment[]
   invoice              Invoice?
   subscriptionUsages   SubscriptionUsage[]
+  reviews              Review[]
+  safetyIncidents      SafetyIncident[]
+  tripShares           TripShare[]
+  messages             Message[]
+  supportTickets       SupportTicket[]
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
 
@@ -821,4 +897,264 @@ model PromoCode {
   validUntil       DateTime
   isActive         Boolean  @default(true)
   createdAt        DateTime @default(now())
+}
+
+model Campus {
+  id           String                @id @default(cuid())
+  code         String                @unique
+  name         String
+  cityCode     String
+  emailDomain  String
+  pickupHubs   Json
+  discountPct  Int                   @default(20)
+  isActive     Boolean               @default(true)
+  verifications StudentVerification[]
+  createdAt    DateTime              @default(now())
+}
+
+model StudentVerification {
+  id               String                 @id @default(cuid())
+  userId           String                 @unique
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campusId         String
+  campus           Campus                 @relation(fields: [campusId], references: [id])
+  collegeEmail     String
+  studentIdNumber  String
+  graduationYear   Int
+  status           VerificationStatusEnum @default(PENDING)
+  verifiedAt       DateTime?
+  createdAt        DateTime               @default(now())
+
+  @@unique([campusId, studentIdNumber])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  rideId     String
+  ride       Ride     @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation("ReviewAuthor", fields: [authorId], references: [id])
+  targetId   String
+  target     User     @relation("ReviewTarget", fields: [targetId], references: [id])
+  rating     Int
+  comment    String?
+  tags       String[] @default([])
+  createdAt  DateTime @default(now())
+
+  @@unique([rideId, authorId])
+}
+
+model SafetyIncident {
+  id                  String               @id @default(cuid())
+  rideId              String
+  ride                Ride                 @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  reportedByUserId    String
+  alertType           SafetyAlertTypeEnum
+  severity            IncidentSeverityEnum @default(HIGH)
+  description         String
+  lat                 Float?
+  lng                 Float?
+  isSimulatedDispatch Boolean              @default(true)
+  status              String               @default("OPEN")
+  resolvedBy          String?
+  resolvedAt          DateTime?
+  createdAt           DateTime             @default(now())
+
+  @@index([rideId, status])
+}
+
+model TripShare {
+  id        String    @id @default(cuid())
+  rideId    String
+  ride      Ride      @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  createdBy String
+  token     String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([token, expiresAt])
+}
+
+model SupportTicket {
+  id          String             @id @default(cuid())
+  userId      String
+  user        User               @relation("TicketCreator", fields: [userId], references: [id])
+  assigneeId  String?
+  assignee    User?              @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  rideId      String?
+  ride        Ride?              @relation(fields: [rideId], references: [id], onDelete: SetNull)
+  category    TicketCategoryEnum
+  priority    TicketPriorityEnum @default(MEDIUM)
+  status      TicketStatusEnum   @default(OPEN)
+  subject     String
+  description String
+  resolvedAt  DateTime?
+  messages    SupportMessage[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([status, priority])
+  @@index([userId])
+}
+
+model SupportMessage {
+  id         String        @id @default(cuid())
+  ticketId   String
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId   String
+  sender     User          @relation(fields: [senderId], references: [id])
+  body       String
+  isInternal Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+model Notification {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel        String
+  title          String
+  body           String
+  dedupKey       String?   @unique
+  isSimulated    Boolean   @default(true)
+  readAt         DateTime?
+  deliveredAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  rideId    String
+  ride      Ride     @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([rideId, createdAt])
+}
+
+model RewardAccount {
+  id            String              @id @default(cuid())
+  userId        String              @unique
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pointsBalance Int                 @default(0)
+  lifetimeEarned Int                @default(0)
+  tier          String              @default("BRONZE")
+  transactions  RewardTransaction[]
+  updatedAt     DateTime            @updatedAt
+}
+
+model RewardTransaction {
+  id             String        @id @default(cuid())
+  accountId      String
+  account        RewardAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  points         Int
+  reason         String
+  campaignCode   String?
+  idempotencyKey String        @unique
+  expiresAt      DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@index([accountId, createdAt])
+}
+
+model Referral {
+  id             String   @id @default(cuid())
+  referrerId     String
+  referrer       User     @relation("Referrer", fields: [referrerId], references: [id])
+  referredUserId String   @unique
+  referredUser   User     @relation("ReferredUser", fields: [referredUserId], references: [id])
+  referralCode   String
+  rewardGranted  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([referrerId])
+}
+
+model ParcelDelivery {
+  id              String           @id @default(cuid())
+  senderId        String
+  sender          User             @relation(fields: [senderId], references: [id])
+  driverId        String?
+  senderName      String
+  senderPhone     String
+  receiverName    String
+  receiverPhone   String
+  pickupAddress   String
+  pickupLat       Float
+  pickupLng       Float
+  dropoffAddress  String
+  dropoffLat      Float
+  dropoffLng      Float
+  size            ParcelSizeEnum
+  weightKg        Float
+  farePaise       Int
+  pickupOtp       String
+  deliveryOtp     String
+  proofNote       String?
+  status          ParcelStatusEnum @default(BOOKED)
+  instructions    String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([senderId, status])
+}
+
+model RecurringCommute {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  commuteType      String
+  pickupAddress    String
+  pickupLat        Float
+  pickupLng        Float
+  dropAddress      String
+  dropLat          Float
+  dropLng          Float
+  daysOfWeek       Int[]
+  pickupTimeLocal  String
+  exceptionDates   String[] @default([])
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId, isActive])
+}
+
+model DemandPrediction {
+  id               String   @id @default(cuid())
+  cityCode         String
+  zoneName         String
+  targetHour       Int
+  dayOfWeek        Int
+  predictedRides   Float
+  confidenceLower  Float
+  confidenceUpper  Float
+  modelVersion     String
+  isSyntheticModel Boolean  @default(true)
+  generatedAt      DateTime @default(now())
+
+  @@index([cityCode, targetHour, dayOfWeek])
+}
+
+model CarbonReport {
+  id                      String   @id @default(cuid())
+  userId                  String
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monthKey                String
+  evRidesCount            Int      @default(0)
+  poolRidesCount          Int      @default(0)
+  estimatedSavedGrams     Int      @default(0)
+  estimatedEmissionsGrams Int      @default(0)
+  methodologyNote         String
+  generatedAt             DateTime @default(now())
+
+  @@unique([userId, monthKey])
 }
