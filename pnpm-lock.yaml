@@ -211,6 +211,15 @@ importers:
 
   packages/types: {}
 
+  packages/utils:
+    dependencies:
+      '@yatri/config':
+        specifier: workspace:*
+        version: link:../config
+      '@yatri/types':
+        specifier: workspace:*
+        version: link:../types
+
 packages:
 
   '@ampproject/remapping@2.3.0':
