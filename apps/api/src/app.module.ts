@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { PrismaService } from './common/prisma.service';
 import { GlobalExceptionFilter } from './common/http-exception.filter';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 
 @Module({
@@ -13,6 +14,7 @@ import { HealthController } from './modules/health/health.controller';
         limit: 120,
       },
     ]),
+    AuthModule,
   ],
   controllers: [HealthController],
   providers: [
