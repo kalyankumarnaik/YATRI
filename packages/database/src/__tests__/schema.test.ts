@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-describe('@yatri/database core schema', () => {
-  it('defines core identity, RBAC, session rotation, audit, and system models', () => {
+describe('@yatri/database complete schema & migrations', () => {
+  it('defines all normalized domain models across identity, mobility, finance, safety, and AI', () => {
     const schema = readFileSync(resolve(process.cwd(), 'prisma/schema.prisma'), 'utf8');
-    for (const model of [
+    const requiredModels = [
       'model Role',
       'model Permission',
       'model User',
@@ -57,8 +57,15 @@ describe('@yatri/database core schema', () => {
       'model AuditLog',
       'model FeatureFlag',
       'model SystemConfiguration',
-    ]) {
+    ];
+
+    for (const model of requiredModels) {
       expect(schema).toContain(model);
     }
+  });
+
+  it('includes PostGIS spatial SQL and deterministic seed script', () => {
+    expect(existsSync(resolve(process.cwd(), 'prisma/sql/001_postgis_indexes.sql'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'prisma/seed.ts'))).toBe(true);
   });
 });
