@@ -1,0 +1,54 @@
+:root,
+[data-theme='dark'],
+.dark {
+  --yatri-bg: #10151e;
+  --yatri-surface: #171f2d;
+  --yatri-surface-elevated: #1e2839;
+  --yatri-border: rgba(148, 163, 184, 0.18);
+  --yatri-fg: #f4f7fa;
+  --yatri-muted: #94a3b8;
+  --yatri-primary: #c4fa45;
+  --yatri-primary-fg: #10151e;
+  --yatri-secondary: #7965f5;
+  --yatri-secondary-fg: #ffffff;
+  --yatri-success: #22c55e;
+  --yatri-warning: #f59e0b;
+  --yatri-error: #ef4444;
+  --yatri-glass-bg: rgba(23, 31, 45, 0.72);
+}
+
+[data-theme='light'],
+.light {
+  --yatri-bg: #f4f7fa;
+  --yatri-surface: #ffffff;
+  --yatri-surface-elevated: #eaf0f6;
+  --yatri-border: rgba(16, 21, 30, 0.12);
+  --yatri-fg: #10151e;
+  --yatri-muted: #475569;
+  --yatri-primary: #84cc16;
+  --yatri-primary-fg: #10151e;
+  --yatri-secondary: #634ce6;
+  --yatri-secondary-fg: #ffffff;
+  --yatri-success: #16a34a;
+  --yatri-warning: #d97706;
+  --yatri-error: #dc2626;
+  --yatri-glass-bg: rgba(255, 255, 255, 0.78);
+}
+
+.yatri-glass {
+  background: var(--yatri-glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--yatri-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
