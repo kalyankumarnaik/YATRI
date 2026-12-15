@@ -19,7 +19,7 @@ export const parcelDeliverySchema = z.object({
   weightKg: z.number().positive().max(15, 'Parcel weight cannot exceed 15 kg'),
   instructions: z.string().trim().max(300).optional(),
   confirmedNoProhibitedItems: z.literal(true, {
-    errorMap: () => ({ message: 'Must confirm parcel contains no prohibited items' }),
+    message: 'Must confirm parcel contains no prohibited items',
   }),
 });
 

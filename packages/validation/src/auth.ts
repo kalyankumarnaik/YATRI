@@ -24,7 +24,7 @@ export const registerSchema = z.object({
     .default(UserRole.PASSENGER),
   referralCode: z.string().trim().min(4).max(20).optional(),
   acceptedTerms: z.literal(true, {
-    errorMap: () => ({ message: 'You must accept the terms and privacy policy' }),
+    message: 'You must accept the terms and privacy policy',
   }),
 });
 
