@@ -1,0 +1,30 @@
+name: Python AI & ML CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-services:
+    name: Python Lint & Pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and test services
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "services/ai-assistant/requirements.txt" ]; then
+            pip install -r services/ai-assistant/requirements.txt
+            pytest services/ai-assistant
+          fi
+          if [ -f "services/demand-prediction/requirements.txt" ]; then
+            pip install -r services/demand-prediction/requirements.txt
+            pytest services/demand-prediction
+          fi
+          echo "Python CI step completed."
