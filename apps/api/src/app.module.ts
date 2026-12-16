@@ -6,7 +6,9 @@ import { GlobalExceptionFilter } from './common/http-exception.filter';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 import { LocationsModule } from './modules/locations/locations.module';
+import { PassengersModule } from './modules/passengers/passengers.module';
 import { PricingModule } from './modules/pricing/pricing.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import { PricingModule } from './modules/pricing/pricing.module';
       },
     ]),
     AuthModule,
+    UsersModule,
+    PassengersModule,
     LocationsModule,
     PricingModule,
   ],
