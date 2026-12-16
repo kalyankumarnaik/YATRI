@@ -403,6 +403,37 @@ importers:
         specifier: ^3.4.17
         version: 3.4.19(tsx@4.23.16)
 
+  apps/worker:
+    dependencies:
+      '@yatri/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@yatri/geospatial':
+        specifier: workspace:*
+        version: link:../../packages/geospatial
+      '@yatri/notifications':
+        specifier: workspace:*
+        version: link:../../packages/notifications
+      '@yatri/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@yatri/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
+      bullmq:
+        specifier: ^5.49.2
+        version: 5.81.6(supports-color@7.2.0)
+      ioredis:
+        specifier: ^5.6.1
+        version: 5.11.1(supports-color@7.2.0)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.20.8
+      tsx:
+        specifier: ^4.19.3
+        version: 4.23.16
+
   packages/config:
     dependencies:
       '@yatri/types':
