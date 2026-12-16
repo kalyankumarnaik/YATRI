@@ -12,11 +12,14 @@ import { MatchingModule } from './modules/matching/matching.module';
 import { MessagesModule } from './modules/messages/messages.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PassengersModule } from './modules/passengers/passengers.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 import { PricingModule } from './modules/pricing/pricing.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
+import { RefundsModule } from './modules/refunds/refunds.module';
 import { RidesModule } from './modules/rides/rides.module';
 import { UsersModule } from './modules/users/users.module';
 import { VehiclesModule } from './modules/vehicles/vehicles.module';
+import { WalletModule } from './modules/wallet/wallet.module';
 
 @Module({
   imports: [
@@ -38,6 +41,9 @@ import { VehiclesModule } from './modules/vehicles/vehicles.module';
     MatchingModule,
     MessagesModule,
     NotificationsModule,
+    WalletModule,
+    PaymentsModule,
+    RefundsModule,
     RealtimeModule,
   ],
   controllers: [HealthController],
