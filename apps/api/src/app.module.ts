@@ -6,6 +6,7 @@ import { GlobalExceptionFilter } from './common/http-exception.filter';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
 import { LocationsModule } from './modules/locations/locations.module';
+import { MatchingModule } from './modules/matching/matching.module';
 import { PassengersModule } from './modules/passengers/passengers.module';
 import { PricingModule } from './modules/pricing/pricing.module';
 import { RidesModule } from './modules/rides/rides.module';
@@ -25,6 +26,7 @@ import { UsersModule } from './modules/users/users.module';
     LocationsModule,
     PricingModule,
     RidesModule,
+    MatchingModule,
   ],
   controllers: [HealthController],
   providers: [
