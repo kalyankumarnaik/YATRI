@@ -8,6 +8,7 @@ import { HealthController } from './modules/health/health.controller';
 import { LocationsModule } from './modules/locations/locations.module';
 import { PassengersModule } from './modules/passengers/passengers.module';
 import { PricingModule } from './modules/pricing/pricing.module';
+import { RidesModule } from './modules/rides/rides.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -23,6 +24,7 @@ import { UsersModule } from './modules/users/users.module';
     PassengersModule,
     LocationsModule,
     PricingModule,
+    RidesModule,
   ],
   controllers: [HealthController],
   providers: [
