@@ -78,3 +78,17 @@ export const reassignRideSchema = z.object({
   autoAssign: z.boolean().optional(),
   reason: z.string().max(240).optional(),
 });
+
+export const sendMessageSchema = z.object({
+  content: z.string().trim().min(1).max(600),
+});
+
+export const driverTelemetrySchema = z.object({
+  rideId: z.string().min(3).optional(),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  headingDeg: z.number().min(0).max(360).default(0),
+  speedKmh: z.number().min(0).max(160).default(24),
+  accuracyMeters: z.number().min(1).max(500).default(12),
+  isSimulated: z.boolean().default(false),
+});
