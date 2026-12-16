@@ -431,6 +431,18 @@ importers:
         specifier: workspace:*
         version: link:../types
 
+  packages/pricing:
+    dependencies:
+      '@yatri/config':
+        specifier: workspace:*
+        version: link:../config
+      '@yatri/types':
+        specifier: workspace:*
+        version: link:../types
+      '@yatri/utils':
+        specifier: workspace:*
+        version: link:../utils
+
   packages/types: {}
 
   packages/ui:
