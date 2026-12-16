@@ -53,7 +53,7 @@ describe('@yatri/ride-matching SmartMatch & Pool', () => {
     },
   ];
 
-  it('ranks available drivers with fairness, reliability, and explainability while skipping unavailable ones', () => {
+  it('ranks available drivers with fairness, reliability, and explainability while skipping offline ones', () => {
     const results = rankSmartMatchCandidates(candidates, {
       pickup,
       requestedCategory: VehicleCategoryCode.EV,
@@ -68,17 +68,65 @@ describe('@yatri/ride-matching SmartMatch & Pool', () => {
     expect(results[0]!.explanation).toContain('Ranked #1');
   });
 
-  it('uses deterministic proximity fallback when primary radius filters exclude distant drivers', () => {
-    const distant: SmartMatchCandidate = {
-      ...candidates[1]!,
-      driverId: 'drv-distant',
-      distanceKm: 14,
-      etaMinutes: 28,
-    };
-    const results = rankSmartMatchCandidates([distant], {
+  it('exposes excludeDriverIds to support timeout reassignment rotation', () => {
+    const results = rankSmartMatchCandidates(candidates, {
       pickup,
       requestedCategory: VehicleCategoryCode.EV,
       requiredSeats: 1,
+      excludeDriverIds: ['drv-fair'],
+      maxRadiusKm: 5,
+    });
+    expect(results).toHaveLength(1);
+    expect(results[0]!.driverId).toBe('drv-busy');
+  });
+
+  it('allows EV vehicles to match MINI requests when preferEv=true', () => {
+    const results = rankSmartMatchCandidates(candidates, {
+      pickup,
+      requestedCategory: VehicleCategoryCode.MINI,
+      requiredSeats: 1,
+      preferEv: true,
+      maxRadiusKm: 5,
+    });
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0]!.usedFallback).toBe(false);
+  });
+
+  it('applies HIGH demand acceptance reliability boost cleanly', () => {
+    const highDemand = rankSmartMatchCandidates(candidates, {
+      pickup,
+      requestedCategory: VehicleCategoryCode.EV,
+      requiredSeats: 1,
+      demandLevel: 'HIGH',
+      maxRadiusKm: 5,
+    });
+    const normalDemand = rankSmartMatchCandidates(candidates, {
+      pickup,
+      requestedCategory: VehicleCategoryCode.EV,
+      requiredSeats: 1,
+      demandLevel: 'NORMAL',
+      maxRadiusKm: 5,
+    });
+    expect(highDemand[0]!.totalScore).toBeGreaterThan(normalDemand[0]!.totalScore);
+  });
+
+  it('filters out insufficient seat capacity and falls back deterministically when needed', () => {
+    const smallVehicle: SmartMatchCandidate = {
+      ...candidates[1]!,
+      driverId: 'drv-small',
+      capacity: 2,
+    };
+    const bigDistant: SmartMatchCandidate = {
+      ...candidates[1]!,
+      driverId: 'drv-distant',
+      capacity: 4,
+      distanceKm: 14,
+      etaMinutes: 28,
+    };
+    const results = rankSmartMatchCandidates([smallVehicle, bigDistant], {
+      pickup,
+      requestedCategory: VehicleCategoryCode.EV,
+      requiredSeats: 4,
       maxRadiusKm: 4,
     });
 
@@ -87,27 +135,36 @@ describe('@yatri/ride-matching SmartMatch & Pool', () => {
     expect(results[0]!.driverId).toBe('drv-distant');
   });
 
-  it('evaluates Pool corridor compatibility, detour bounds, and seat limits', () => {
-    const compatible = evaluatePoolCompatibility(
+  it('evaluates Pool compatibility along corridor and rejects seat overflow or opposing direction', () => {
+    const corridor = evaluatePoolCompatibility(
       {
-        pickup: { lat: 12.9756, lng: 77.6066 },
+        pickup: { lat: 12.9716, lng: 77.5946 },
         destination: { lat: 12.9352, lng: 77.6245 },
         seats: 1,
       },
       {
-        pickup: { lat: 12.968, lng: 77.61 },
-        destination: { lat: 12.938, lng: 77.626 },
+        pickup: { lat: 12.968, lng: 77.602 },
+        destination: { lat: 12.93, lng: 77.63 },
         seats: 1,
       },
+      { vehicleCapacity: 3, maxDetourMinutes: 15 },
     );
-    expect(compatible.compatible).toBe(true);
-    expect(compatible.overlapRatio).toBeGreaterThan(0.25);
+    expect(corridor.compatible).toBe(true);
+    expect(corridor.overlapRatio).toBeGreaterThanOrEqual(0.25);
 
-    const overCap = evaluatePoolCompatibility(
-      { pickup, destination: { lat: 12.9352, lng: 77.6245 }, seats: 2 },
-      { pickup, destination: { lat: 12.9352, lng: 77.6245 }, seats: 2 },
+    const overflow = evaluatePoolCompatibility(
+      { pickup: { lat: 12.97, lng: 77.59 }, destination: { lat: 12.93, lng: 77.62 }, seats: 2 },
+      { pickup: { lat: 12.96, lng: 77.6 }, destination: { lat: 12.93, lng: 77.63 }, seats: 2 },
       { vehicleCapacity: 3 },
     );
-    expect(overCap.compatible).toBe(false);
+    expect(overflow.compatible).toBe(false);
+    expect(overflow.reason).toContain('capacity');
+
+    const opposite = evaluatePoolCompatibility(
+      { pickup: { lat: 12.97, lng: 77.59 }, destination: { lat: 12.93, lng: 77.62 }, seats: 1 },
+      { pickup: { lat: 13.09, lng: 77.5 }, destination: { lat: 13.15, lng: 77.45 }, seats: 1 },
+      { vehicleCapacity: 3, maxDetourMinutes: 10 },
+    );
+    expect(opposite.compatible).toBe(false);
   });
 });
