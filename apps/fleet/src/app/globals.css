@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import '@yatri/ui/theme.css';
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--yatri-bg);
+  color: var(--yatri-fg);
+  font-family: var(--font-inter), 'Inter', system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-space-grotesk), 'Space Grotesk', system-ui, sans-serif;
+}
