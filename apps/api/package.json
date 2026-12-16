@@ -26,6 +26,7 @@
     "@yatri/config": "workspace:*",
     "@yatri/database": "workspace:*",
     "@yatri/geospatial": "workspace:*",
+    "@yatri/notifications": "workspace:*",
     "@yatri/pricing": "workspace:*",
     "@yatri/ride-matching": "workspace:*",
     "@yatri/types": "workspace:*",
