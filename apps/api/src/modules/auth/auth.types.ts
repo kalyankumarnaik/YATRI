@@ -12,6 +12,7 @@ export interface JwtRefreshPayload {
   sub: string;
   sessionId: string;
   tokenFamily: string;
+  jti: string;
   type: 'refresh';
 }
 
