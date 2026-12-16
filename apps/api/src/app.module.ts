@@ -5,6 +5,7 @@ import { PrismaService } from './common/prisma.service';
 import { GlobalExceptionFilter } from './common/http-exception.filter';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './modules/health/health.controller';
+import { LocationsModule } from './modules/locations/locations.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { HealthController } from './modules/health/health.controller';
       },
     ]),
     AuthModule,
+    LocationsModule,
   ],
   controllers: [HealthController],
   providers: [
