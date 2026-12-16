@@ -5,6 +5,7 @@ import { PrismaService } from './common/prisma.service';
 import { GlobalExceptionFilter } from './common/http-exception.filter';
 import { AuthModule } from './modules/auth/auth.module';
 import { DriversModule } from './modules/drivers/drivers.module';
+import { FleetsModule } from './modules/fleets/fleets.module';
 import { HealthController } from './modules/health/health.controller';
 import { LocationsModule } from './modules/locations/locations.module';
 import { MatchingModule } from './modules/matching/matching.module';
@@ -30,6 +31,7 @@ import { VehiclesModule } from './modules/vehicles/vehicles.module';
     PassengersModule,
     DriversModule,
     VehiclesModule,
+    FleetsModule,
     LocationsModule,
     PricingModule,
     RidesModule,
