@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
+import { ArgumentMetadata, BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
 
 export interface ZodLikeSchema {
   safeParse(
@@ -10,7 +10,10 @@ export interface ZodLikeSchema {
 export class ZodValidationPipe implements PipeTransform {
   constructor(private readonly schema: ZodLikeSchema) {}
 
-  transform(value: unknown): unknown {
+  transform(value: unknown, metadata?: ArgumentMetadata): unknown {
+    if (metadata?.type && metadata.type !== 'body') {
+      return value;
+    }
     const parsed = this.schema.safeParse(value);
     if (!parsed.success) {
       throw new BadRequestException({

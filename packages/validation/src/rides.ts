@@ -49,3 +49,32 @@ export const verifyRideOtpSchema = z.object({
     .trim()
     .regex(/^\d{4}$/, 'Ride verification OTP must be 4 digits'),
 });
+
+export const dispatchRideSchema = z.object({
+  rideId: z.string().min(3),
+  preferEv: z.boolean().optional(),
+  autoAssign: z.boolean().optional().default(false),
+  timeoutSeconds: z.number().int().min(10).max(180).optional(),
+  maxRadiusKm: z.number().min(1).max(35).optional(),
+  demandLevel: z.enum(['LOW', 'NORMAL', 'HIGH']).optional(),
+  excludeDriverIds: z.array(z.string().min(1)).optional(),
+});
+
+export const acceptOfferSchema = z.object({
+  rideId: z.string().min(3),
+  driverId: z.string().min(1).optional(),
+  vehicleId: z.string().min(1).optional(),
+});
+
+export const rejectOfferSchema = z.object({
+  rideId: z.string().min(3),
+  driverId: z.string().min(1).optional(),
+  reason: z.string().max(240).optional(),
+});
+
+export const reassignRideSchema = z.object({
+  rideId: z.string().min(3),
+  timedOutDriverId: z.string().min(1).optional(),
+  autoAssign: z.boolean().optional(),
+  reason: z.string().max(240).optional(),
+});

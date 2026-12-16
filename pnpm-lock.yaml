@@ -250,6 +250,9 @@ importers:
       '@yatri/pricing':
         specifier: workspace:*
         version: link:../../packages/pricing
+      '@yatri/ride-matching':
+        specifier: workspace:*
+        version: link:../../packages/ride-matching
       '@yatri/types':
         specifier: workspace:*
         version: link:../../packages/types
