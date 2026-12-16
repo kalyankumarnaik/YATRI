@@ -25,6 +25,7 @@
     "@nestjs/websockets": "^11.0.12",
     "@yatri/config": "workspace:*",
     "@yatri/database": "workspace:*",
+    "@yatri/geospatial": "workspace:*",
     "@yatri/types": "workspace:*",
     "@yatri/utils": "workspace:*",
     "@yatri/validation": "workspace:*",
