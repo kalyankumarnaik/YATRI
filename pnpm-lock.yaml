@@ -446,6 +446,15 @@ importers:
         specifier: workspace:*
         version: link:../utils
 
+  packages/ride-matching:
+    dependencies:
+      '@yatri/geospatial':
+        specifier: workspace:*
+        version: link:../geospatial
+      '@yatri/types':
+        specifier: workspace:*
+        version: link:../types
+
   packages/types: {}
 
   packages/ui:
