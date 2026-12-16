@@ -23,4 +23,14 @@ export const subscriptionPurchaseSchema = z.object({
   planType: z.nativeEnum(SubscriptionPlanType),
   autoRenew: z.boolean().default(false),
   paymentMethod: z.nativeEnum(PaymentMethod),
+  studentVerifiedEmail: z.string().trim().email().optional(),
+});
+
+export const redeemRewardsSchema = z.object({
+  points: z.number().int().min(40, 'Minimum redemption is 40 points (₹10)'),
+});
+
+export const claimReferralSchema = z.object({
+  referralCode: z.string().trim().min(5).max(32),
+  deviceFingerprint: z.string().trim().min(4).max(120).optional(),
 });
