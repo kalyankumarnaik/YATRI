@@ -83,3 +83,69 @@ export const dispatchNotificationSchema = z.object({
   recipientAddress: z.string().trim().max(120).optional(),
   deduplicationKey: z.string().trim().min(4).max(120).optional(),
 });
+
+export const driverOnboardSchema = z.object({
+  licenceNumber: z.string().trim().min(6).max(32),
+  licenceExpiresAtIso: z.string().datetime(),
+  bankAccountNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{9,18}$/, 'Bank account must be 9-18 digits')
+    .optional(),
+  bankIfsc: z
+    .string()
+    .trim()
+    .regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'Invalid IFSC format')
+    .optional(),
+  upiVpa: z.string().trim().max(64).optional(),
+});
+
+export const uploadDriverDocumentSchema = z.object({
+  docType: z.enum([
+    'DRIVING_LICENCE',
+    'VEHICLE_RC',
+    'INSURANCE',
+    'POLICE_CLEARANCE',
+    'AADHAAR_MASKED',
+  ]),
+  documentUrl: z
+    .string()
+    .trim()
+    .url()
+    .refine(
+      (url) => url.startsWith('https://') || url.startsWith('http://localhost/'),
+      'Document URL must use HTTPS',
+    ),
+  mimeType: z.enum(['application/pdf', 'image/jpeg', 'image/png']),
+  expiresAtIso: z.string().datetime().optional(),
+});
+
+export const driverAvailabilitySchema = z.object({
+  isOnline: z.boolean(),
+  isAvailable: z.boolean().optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+});
+
+export const reviewDriverKycSchema = z.object({
+  status: z.enum(['VERIFIED', 'REJECTED', 'UNDER_REVIEW']),
+  note: z.string().trim().max(300).optional(),
+});
+
+export const driverPayoutRequestSchema = z.object({
+  amountPaise: z.number().int().min(10_000, 'Minimum withdrawal is ₹100 (10000 paise)'),
+});
+
+export const createVehicleSchema = z.object({
+  registrationNumber: z.string().trim().min(5).max(20),
+  category: z.enum(['BIKE', 'AUTO', 'MINI', 'PRIME', 'XL', 'EV', 'POOL', 'EXPRESS', 'CAMPUS']),
+  make: z.string().trim().min(2).max(50),
+  model: z.string().trim().min(1).max(60),
+  year: z.number().int().min(2012).max(2027),
+  color: z.string().trim().min(2).max(30),
+  capacity: z.number().int().min(1).max(8),
+  isEv: z.boolean().default(false),
+  supportsPool: z.boolean().default(false),
+  insuranceExpiresAtIso: z.string().datetime(),
+  fleetId: z.string().optional(),
+});
