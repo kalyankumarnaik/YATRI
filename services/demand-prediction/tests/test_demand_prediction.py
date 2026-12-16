@@ -55,3 +55,40 @@ def test_invalid_hour_rejected():
         json={"zone_id": "zn-blr-mgroad", "hour": 29, "day_of_week": 1},
     )
     assert bad.status_code == 422
+
+
+def test_zones_catalog_and_metrics_endpoint_feature_importances():
+    zones_res = client.get("/api/v1/demand/zones")
+    assert zones_res.status_code == 200
+    zones = zones_res.json()
+    assert len(zones) == len(ZONES)
+    assert all("zone_id" in z and "city_code" in z for z in zones)
+
+    metrics_res = client.get("/api/v1/demand/metrics")
+    assert metrics_res.status_code == 200
+    payload = metrics_res.json()
+    assert payload["evaluation"]["test_samples"] > 0
+    total_importance = sum(payload["feature_importances"].values())
+    assert abs(total_importance - 1.0) < 0.05
+
+
+def test_rain_weather_increases_or_maintains_surge_factor():
+    dry = client.post(
+        "/api/v1/demand/predict",
+        json={"zone_id": "zn-blr-mgroad", "hour": 18, "day_of_week": 4, "weather_rain": 0.0},
+    ).json()
+    heavy_rain = client.post(
+        "/api/v1/demand/predict",
+        json={"zone_id": "zn-blr-mgroad", "hour": 18, "day_of_week": 4, "weather_rain": 1.0},
+    ).json()
+    assert heavy_rain["predicted_rides"] >= dry["predicted_rides"]
+    assert heavy_rain["confidence"] < dry["confidence"]
+    assert "recommended_driver_action" in heavy_rain
+
+
+def test_invalid_rain_bounds_rejected_with_422():
+    res = client.post(
+        "/api/v1/demand/predict",
+        json={"zone_id": "zn-blr-mgroad", "hour": 10, "day_of_week": 1, "weather_rain": 1.5},
+    )
+    assert res.status_code == 422

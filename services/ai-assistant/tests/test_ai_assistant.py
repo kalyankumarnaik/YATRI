@@ -7,7 +7,13 @@ from ai_assistant.main import app
 client = TestClient(app)
 
 
-def test_booking_intent_requires_explicit_confirmation():
+def test_health_endpoint_declares_fallback_support():
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.json() == {"status": "ok", "service": "ai-assistant", "fallback_supported": True}
+
+
+def test_booking_intent_requires_explicit_confirmation_and_executes_once():
     res = client.post(
         "/api/v1/assistant/query",
         json={"message": "Book a bike ride to my college", "current_city": "BLR"},
@@ -21,12 +27,45 @@ def test_booking_intent_requires_explicit_confirmation():
     assert body["draft_action"]["trip_tag"] == "CAMPUS"
 
     action_id = body["draft_action"]["action_id"]
+    confirm_res = client.post(
+        "/api/v1/assistant/confirm",
+        json={"action_id": action_id, "confirmed": True},
+    )
+    assert confirm_res.status_code == 200
+    assert confirm_res.json()["executed"] is True
+    assert confirm_res.json()["status"] == "CONFIRMED_READY_FOR_EXECUTION"
+
+    # Replaying the same confirmed action idempotently rejects with 404
+    replay = client.post(
+        "/api/v1/assistant/confirm",
+        json={"action_id": action_id, "confirmed": True},
+    )
+    assert replay.status_code == 404
+
+
+def test_cancellation_of_draft_action_prevents_execution():
+    res = client.post(
+        "/api/v1/assistant/query",
+        json={"message": "Book an auto ride to Airport", "current_city": "BLR"},
+    )
+    assert res.status_code == 200
+    action_id = res.json()["draft_action"]["action_id"]
+
     cancel_res = client.post(
         "/api/v1/assistant/confirm",
         json={"action_id": action_id, "confirmed": False},
     )
     assert cancel_res.status_code == 200
     assert cancel_res.json()["executed"] is False
+    assert cancel_res.json()["status"] == "CANCELLED_BY_USER"
+
+
+def test_unknown_action_id_returns_404():
+    res = client.post(
+        "/api/v1/assistant/confirm",
+        json={"action_id": "act_missing_9999", "confirmed": True},
+    )
+    assert res.status_code == 404
 
 
 def test_cheapest_comparison_schedule_history_policy_and_ev_intents():
@@ -70,3 +109,10 @@ def test_cheapest_comparison_schedule_history_policy_and_ev_intents():
         json={"message": "Find an electric vehicle"},
     ).json()
     assert ev["recommended_category"] == "EV"
+
+
+def test_empty_or_oversized_assistant_message_rejected():
+    assert client.post("/api/v1/assistant/query", json={"message": ""}).status_code == 422
+    assert (
+        client.post("/api/v1/assistant/query", json={"message": "a" * 1005}).status_code == 422
+    )
