@@ -16,7 +16,9 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { PricingModule } from './modules/pricing/pricing.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { RefundsModule } from './modules/refunds/refunds.module';
+import { RewardsModule } from './modules/rewards/rewards.module';
 import { RidesModule } from './modules/rides/rides.module';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { UsersModule } from './modules/users/users.module';
 import { VehiclesModule } from './modules/vehicles/vehicles.module';
 import { WalletModule } from './modules/wallet/wallet.module';
@@ -44,6 +46,8 @@ import { WalletModule } from './modules/wallet/wallet.module';
     WalletModule,
     PaymentsModule,
     RefundsModule,
+    SubscriptionsModule,
+    RewardsModule,
     RealtimeModule,
   ],
   controllers: [HealthController],
