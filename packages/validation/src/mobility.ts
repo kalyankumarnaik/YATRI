@@ -149,3 +149,31 @@ export const createVehicleSchema = z.object({
   insuranceExpiresAtIso: z.string().datetime(),
   fleetId: z.string().optional(),
 });
+
+export const createFleetSchema = z.object({
+  name: z.string().trim().min(3).max(100),
+  cityCode: z.enum(['BLR', 'DEL', 'HYD', 'MUM', 'PUN', 'CHN']),
+  registrationCode: z.string().trim().min(4).max(32),
+});
+
+export const assignFleetMemberSchema = z.object({
+  driverUserId: z.string().min(3),
+  vehicleId: z.string().min(3).optional(),
+});
+
+export const maintenanceRecordSchema = z.object({
+  vehicleId: z.string().min(3),
+  serviceType: z.string().trim().min(3).max(100),
+  costPaise: z.number().int().min(0).max(5_000_000),
+  scheduledDateIso: z.string().datetime(),
+  notes: z.string().trim().max(300).optional(),
+});
+
+export const fuelExpenseSchema = z.object({
+  vehicleId: z.string().min(3),
+  energyType: z.enum(['PETROL', 'DIESEL', 'CNG', 'EV_CHARGING']),
+  units: z.number().positive().max(1000),
+  costPaise: z.number().int().min(100).max(1_000_000),
+  vendorName: z.string().trim().min(2).max(100),
+  recordedAtIso: z.string().datetime().optional(),
+});
