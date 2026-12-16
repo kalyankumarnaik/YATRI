@@ -27,6 +27,7 @@ import { RewardsModule } from './modules/rewards/rewards.module';
 import { RidesModule } from './modules/rides/rides.module';
 import { SafetyModule } from './modules/safety/safety.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
+import { SupportModule } from './modules/support/support.module';
 import { UsersModule } from './modules/users/users.module';
 import { VehiclesModule } from './modules/vehicles/vehicles.module';
 import { WalletModule } from './modules/wallet/wallet.module';
@@ -64,6 +65,7 @@ import { WalletModule } from './modules/wallet/wallet.module';
     CommutesModule,
     AiModule,
     AnalyticsModule,
+    SupportModule,
     RealtimeModule,
   ],
   controllers: [HealthController],
