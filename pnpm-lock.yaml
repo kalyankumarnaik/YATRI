@@ -419,6 +419,15 @@ importers:
         specifier: ^4.19.3
         version: 4.23.16
 
+  packages/geospatial:
+    dependencies:
+      '@yatri/config':
+        specifier: workspace:*
+        version: link:../config
+      '@yatri/types':
+        specifier: workspace:*
+        version: link:../types
+
   packages/types: {}
 
   packages/ui:
