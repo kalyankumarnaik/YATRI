@@ -26,6 +26,7 @@
     "@yatri/config": "workspace:*",
     "@yatri/database": "workspace:*",
     "@yatri/geospatial": "workspace:*",
+    "@yatri/pricing": "workspace:*",
     "@yatri/types": "workspace:*",
     "@yatri/utils": "workspace:*",
     "@yatri/validation": "workspace:*",
