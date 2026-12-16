@@ -8,6 +8,7 @@ import { HealthController } from './modules/health/health.controller';
 import { LocationsModule } from './modules/locations/locations.module';
 import { MatchingModule } from './modules/matching/matching.module';
 import { MessagesModule } from './modules/messages/messages.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PassengersModule } from './modules/passengers/passengers.module';
 import { PricingModule } from './modules/pricing/pricing.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
@@ -30,6 +31,7 @@ import { UsersModule } from './modules/users/users.module';
     RidesModule,
     MatchingModule,
     MessagesModule,
+    NotificationsModule,
     RealtimeModule,
   ],
   controllers: [HealthController],

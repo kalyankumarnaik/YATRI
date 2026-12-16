@@ -62,3 +62,24 @@ export const aiAssistantQuerySchema = z.object({
   currentCity: z.string().trim().max(50).optional(),
   confirmActionId: z.string().optional(),
 });
+
+export const dispatchNotificationSchema = z.object({
+  userId: z.string().min(3),
+  channel: z.enum(['IN_APP', 'EMAIL', 'SMS', 'PUSH']).default('IN_APP'),
+  category: z.enum([
+    'RIDE_CONFIRMED',
+    'DRIVER_ASSIGNED',
+    'DRIVER_ARRIVED',
+    'RIDE_COMPLETED',
+    'PAYMENT_CONFIRMED',
+    'SUBSCRIPTION_EXPIRY',
+    'COMMUTE_REMINDER',
+    'SAFETY_ALERT',
+    'DOCUMENT_EXPIRY',
+    'SUPPORT_UPDATE',
+  ]),
+  title: z.string().trim().min(2).max(120),
+  body: z.string().trim().min(2).max(500),
+  recipientAddress: z.string().trim().max(120).optional(),
+  deduplicationKey: z.string().trim().min(4).max(120).optional(),
+});
