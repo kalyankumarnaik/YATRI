@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { PrismaService } from './common/prisma.service';
 import { GlobalExceptionFilter } from './common/http-exception.filter';
+import { AdminModule } from './modules/admin/admin.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -66,6 +67,7 @@ import { WalletModule } from './modules/wallet/wallet.module';
     AiModule,
     AnalyticsModule,
     SupportModule,
+    AdminModule,
     RealtimeModule,
   ],
   controllers: [HealthController],
