@@ -247,6 +247,9 @@ importers:
       '@yatri/geospatial':
         specifier: workspace:*
         version: link:../../packages/geospatial
+      '@yatri/pricing':
+        specifier: workspace:*
+        version: link:../../packages/pricing
       '@yatri/types':
         specifier: workspace:*
         version: link:../../packages/types
