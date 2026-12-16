@@ -3,9 +3,11 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { RedactedLoggingInterceptor } from './common/redacted-logging.interceptor';
 
 export async function configureApp(app: Awaited<ReturnType<typeof NestFactory.create>>) {
   app.use(helmet());
+  app.useGlobalInterceptors(new RedactedLoggingInterceptor());
   const origins = (process.env.CORS_ORIGINS ?? 'http://localhost:3000')
     .split(',')
     .map((o) => o.trim())

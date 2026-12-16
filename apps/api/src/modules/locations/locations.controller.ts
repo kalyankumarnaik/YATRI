@@ -1,11 +1,14 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Header, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { GeoPoint } from '@yatri/types';
+import { TtlCache } from '../../common/ttl-cache';
 import { LocationsService } from './locations.service';
 
 @ApiTags('Locations')
 @Controller('locations')
 export class LocationsController {
+  private readonly zonesCache = new TtlCache<ReturnType<LocationsService['listZones']>>(8);
+
   constructor(private readonly locations: LocationsService) {}
 
   @Get('autocomplete')
@@ -37,9 +40,10 @@ export class LocationsController {
   }
 
   @Get('zones')
+  @Header('Cache-Control', 'public, max-age=60')
   @ApiOperation({ summary: 'List serviceable cities and service zones' })
   listZones() {
-    return this.locations.listZones();
+    return this.zonesCache.getOrCompute('zones:all', 60_000, () => this.locations.listZones());
   }
 
   @Get('safe-hubs')

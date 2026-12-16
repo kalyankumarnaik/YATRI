@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Post, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Body, Controller, Get, Header, Post, Req, UseGuards, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import type { GeoPoint, VehicleCategoryCode } from '@yatri/types';
 import { fareQuoteRequestSchema } from '@yatri/validation';
+import { TtlCache } from '../../common/ttl-cache';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { JwtAuthGuard } from '../auth/jwt.strategy';
@@ -11,12 +12,17 @@ import { PricingService } from './pricing.service';
 @ApiTags('Pricing')
 @Controller('pricing')
 export class PricingController {
+  private readonly categoryCache = new TtlCache<ReturnType<PricingService['listCategories']>>(8);
+
   constructor(private readonly pricing: PricingService) {}
 
   @Get('categories')
+  @Header('Cache-Control', 'public, max-age=60')
   @ApiOperation({ summary: 'List all 9 vehicle categories with independent pricing rules' })
   categories() {
-    return this.pricing.listCategories();
+    return this.categoryCache.getOrCompute('categories:all', 60_000, () =>
+      this.pricing.listCategories(),
+    );
   }
 
   @Post('estimate')
