@@ -258,4 +258,35 @@ export class AuthRepository {
       });
     }
   }
+
+  async listUsers(): Promise<Omit<StoredUserRecord, 'passwordHash'>[]> {
+    if (!this.useMemory()) {
+      const users = await this.prisma.user.findMany({ take: 200 });
+      return users.map(({ passwordHash: _p, ...u }) => ({
+        ...u,
+        roleCode: u.roleCode as UserRole,
+      }));
+    }
+    return [...this.memUsers.values()].map(({ passwordHash: _p, ...rest }) => rest);
+  }
+
+  async setUserActiveStatus(
+    userId: string,
+    isActive: boolean,
+  ): Promise<Omit<StoredUserRecord, 'passwordHash'> | null> {
+    if (!this.useMemory()) {
+      const u = await this.prisma.user.update({
+        where: { id: userId },
+        data: { isActive },
+      });
+      const { passwordHash: _p, ...rest } = u;
+      return { ...rest, roleCode: u.roleCode as UserRole };
+    }
+    const existing = this.memUsers.get(userId);
+    if (!existing) return null;
+    const updated = { ...existing, isActive };
+    this.memUsers.set(userId, updated);
+    const { passwordHash: _p, ...rest } = updated;
+    return rest;
+  }
 }
