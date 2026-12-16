@@ -4,6 +4,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { PrismaService } from './common/prisma.service';
 import { GlobalExceptionFilter } from './common/http-exception.filter';
 import { AuthModule } from './modules/auth/auth.module';
+import { CampusModule } from './modules/campus/campus.module';
+import { CommutesModule } from './modules/commutes/commutes.module';
 import { DriversModule } from './modules/drivers/drivers.module';
 import { FleetsModule } from './modules/fleets/fleets.module';
 import { GreenModule } from './modules/green/green.module';
@@ -12,8 +14,10 @@ import { LocationsModule } from './modules/locations/locations.module';
 import { MatchingModule } from './modules/matching/matching.module';
 import { MessagesModule } from './modules/messages/messages.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ParcelsModule } from './modules/parcels/parcels.module';
 import { PassengersModule } from './modules/passengers/passengers.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { PoolModule } from './modules/pool/pool.module';
 import { PricingModule } from './modules/pricing/pricing.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { RefundsModule } from './modules/refunds/refunds.module';
@@ -52,6 +56,10 @@ import { WalletModule } from './modules/wallet/wallet.module';
     RewardsModule,
     SafetyModule,
     GreenModule,
+    CampusModule,
+    PoolModule,
+    ParcelsModule,
+    CommutesModule,
     RealtimeModule,
   ],
   controllers: [HealthController],
