@@ -177,3 +177,15 @@ export const fuelExpenseSchema = z.object({
   vendorName: z.string().trim().min(2).max(100),
   recordedAtIso: z.string().datetime().optional(),
 });
+
+export const createTripShareSchema = z.object({
+  rideId: z.string().min(4),
+  ttlMinutes: z.number().int().min(15).max(360).default(120),
+  recipientLabel: z.string().trim().min(2).max(80).default('Trusted Contact'),
+});
+
+export const nightGuardCheckInSchema = z.object({
+  rideId: z.string().min(4),
+  status: z.enum(['SAFE', 'NEED_SUPPORT']),
+  note: z.string().trim().max(240).optional(),
+});

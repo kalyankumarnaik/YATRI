@@ -6,6 +6,7 @@ import { GlobalExceptionFilter } from './common/http-exception.filter';
 import { AuthModule } from './modules/auth/auth.module';
 import { DriversModule } from './modules/drivers/drivers.module';
 import { FleetsModule } from './modules/fleets/fleets.module';
+import { GreenModule } from './modules/green/green.module';
 import { HealthController } from './modules/health/health.controller';
 import { LocationsModule } from './modules/locations/locations.module';
 import { MatchingModule } from './modules/matching/matching.module';
@@ -18,6 +19,7 @@ import { RealtimeModule } from './modules/realtime/realtime.module';
 import { RefundsModule } from './modules/refunds/refunds.module';
 import { RewardsModule } from './modules/rewards/rewards.module';
 import { RidesModule } from './modules/rides/rides.module';
+import { SafetyModule } from './modules/safety/safety.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { UsersModule } from './modules/users/users.module';
 import { VehiclesModule } from './modules/vehicles/vehicles.module';
@@ -48,6 +50,8 @@ import { WalletModule } from './modules/wallet/wallet.module';
     RefundsModule,
     SubscriptionsModule,
     RewardsModule,
+    SafetyModule,
+    GreenModule,
     RealtimeModule,
   ],
   controllers: [HealthController],
