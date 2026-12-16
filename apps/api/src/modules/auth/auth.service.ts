@@ -60,6 +60,7 @@ export class AuthService {
       sub: user.id,
       sessionId,
       tokenFamily,
+      jti: randomUUID(),
       type: 'refresh',
     };
 
@@ -192,6 +193,7 @@ export class AuthService {
       sub: user.id,
       sessionId: session.id,
       tokenFamily: session.tokenFamily,
+      jti: randomUUID(),
       type: 'refresh',
     };
     const nextRefreshToken = await this.jwtService.signAsync(nextRefreshPayload, {
