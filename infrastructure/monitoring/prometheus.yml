@@ -1,0 +1,26 @@
+# Prometheus scrape configuration template for YATRI services
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: yatri-api-health
+    metrics_path: /api/v1/health
+    static_configs:
+      - targets: ['api:4000']
+        labels:
+          service: yatri-api
+
+  - job_name: yatri-ai-assistant
+    metrics_path: /health
+    static_configs:
+      - targets: ['ai-assistant:8001']
+        labels:
+          service: ai-assistant
+
+  - job_name: yatri-demand-prediction
+    metrics_path: /health
+    static_configs:
+      - targets: ['demand-prediction:8002']
+        labels:
+          service: demand-prediction
