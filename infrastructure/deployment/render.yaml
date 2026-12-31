@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: yatri-api
+    runtime: node
+    plan: standard
+    buildCommand: pnpm install --frozen-lockfile && pnpm db:generate && pnpm --filter @yatri/api... build
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: '4000'
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: FARELOCK_HMAC_SECRET
+        sync: false
+      - key: PAYMENT_MODE
+        value: sandbox
+      - key: ENABLE_REAL_PAYMENTS
+        value: 'false'
+
+  - type: worker
+    name: yatri-worker
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @yatri/worker... build
+    startCommand: node apps/worker/dist/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: REDIS_URL
+        sync: false
+
+  - type: web
+    name: yatri-ai-assistant
+    runtime: docker
+    dockerfilePath: ./services/ai-assistant/Dockerfile
+    dockerContext: ./services/ai-assistant
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: fallback
+
+  - type: web
+    name: yatri-demand-prediction
+    runtime: docker
+    dockerfilePath: ./services/demand-prediction/Dockerfile
+    dockerContext: ./services/demand-prediction
+    healthCheckPath: /health
