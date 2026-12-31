@@ -13,7 +13,7 @@
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@nestjs/bullmq": "^12.0.2",
+    "@nestjs/bullmq": "^11.0.2",
     "@nestjs/common": "^11.0.12",
     "@nestjs/core": "^11.0.12",
     "@nestjs/jwt": "^11.0.0",
@@ -22,7 +22,7 @@
     "@nestjs/platform-socket.io": "^11.0.12",
     "@nestjs/swagger": "^11.1.0",
     "@nestjs/throttler": "^6.4.0",
-    "@nestjs/websockets": "^12.6.3",
+    "@nestjs/websockets": "^11.0.12",
     "@yatri/config": "workspace:*",
     "@yatri/database": "workspace:*",
     "@yatri/geospatial": "workspace:*",
