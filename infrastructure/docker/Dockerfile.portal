@@ -1,0 +1,44 @@
+FROM node:22-alpine AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable && corepack prepare pnpm@12.15.0 --activate
+WORKDIR /app
+
+FROM base AS builder
+ARG APP_NAME=captain
+ARG NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+ARG NEXT_PUBLIC_WS_URL=http://localhost:4000
+ARG NEXT_PUBLIC_DEMO_MODE=true
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
+ENV NEXT_PUBLIC_DEMO_MODE=$NEXT_PUBLIC_DEMO_MODE
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages ./packages
+COPY apps/${APP_NAME} ./apps/${APP_NAME}
+
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @yatri/${APP_NAME}... build
+
+FROM node:22-alpine AS runner
+ARG APP_NAME=captain
+ARG APP_PORT=3002
+RUN apk add --no-cache dumb-init curl
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV APP_NAME=$APP_NAME
+ENV PORT=$APP_PORT
+WORKDIR /app
+
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 yatri
+COPY --from=builder --chown=yatri:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=yatri:nodejs /app/packages ./packages
+COPY --from=builder --chown=yatri:nodejs /app/apps ./apps
+COPY --from=builder --chown=yatri:nodejs /app/package.json ./package.json
+
+USER yatri
+EXPOSE 3002 3003 3004
+
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["sh", "-c", "pnpm --filter @yatri/${APP_NAME} exec next start -H 0.0.0.0 -p ${PORT}"]
