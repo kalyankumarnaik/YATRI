@@ -42,7 +42,7 @@
     "socket.io": "^4.8.1"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.0.12",
+    "@nestjs/testing": "^11.2.15",
     "@types/express": "^5.0.1",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.15.0",
