@@ -39,6 +39,29 @@ erDiagram
   Campus ||--o{ StudentVerification : verifies
 ```
 
+### Extended Domain Entities ER Diagram
+
+```mermaid
+erDiagram
+  User ||--o{ EmergencyContact : nominates
+  User ||--o{ SavedAddress : saves
+  User ||--o{ Notification : receives
+  User ||--o{ RecurringCommute : schedules
+  User ||--o{ ParcelDelivery : sends
+  User ||--o{ CarbonReport : tracks
+  User ||--o{ SupportTicket : opens
+  User ||--o{ Referral : refers
+  User ||--o{ AuditLog : triggers
+  DriverProfile ||--o{ DriverPayout : receives
+  Vehicle ||--o{ MaintenanceRecord : services
+  Ride ||--o{ FareQuote : locks
+  Ride ||--o{ Message : contains
+  Ride ||--o{ Review : receives
+  SupportTicket ||--o{ SupportMessage : logs
+  RewardAccount ||--o{ RewardTransaction : records
+  ServiceZone ||--o{ DemandPrediction : forecasts
+```
+
 ## PostGIS Geospatial Indexing
 
 `packages/database/prisma/sql/001_postgis_indexes.sql` enables `postgis` and creates stored `geography(Point, 4326)` columns with `GIST` indexes on:
